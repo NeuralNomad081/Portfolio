@@ -1,77 +1,242 @@
 @import "tailwindcss";
 
-@theme {
-  --color-background: #000212;
-  --color-foreground: #e0e6ed;
-  --color-primary: #00f0ff;
-  --color-secondary: #7000ff;
-  --color-accent: #232d3f;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Theme tokens ---------- */
+/* "Loss landscape at dusk": heat-map fields from high loss (apricot, rose) down to the
+   minimum (lagoon), on a cool paper base. Violet + volt stay as the interactive accents. */
+:root,
+:root[data-theme="light"] {
+  --bg: #eef0f6;
+  --bg-2: #c9d1f2;
+  --surface: #fdfdff;
+  --surface-2: #eef0f8;
+  --ink: #161a3a;
+  --muted: #565b82;
+  --line: #d3d6ea;
+  --violet: #5b3fe8;
+  --violet-ink: #ffffff;
+  --volt: #d6f23a;
+  --graphite: #2a2833;
+  --screen: #5b3fe8;
+  --shadow-rgb: 40 44 110;
+  --field-a: #ffc7a1; /* apricot: high loss */
+  --field-b: #f6b3d0; /* rose */
+  --field-c: #94e2d2; /* lagoon: the minimum */
+  --field-d: #b8c4ff; /* periwinkle */
+  --field-alpha: 0.85;
+  --contour: #6b6fa8;
+  --contour-alpha: 0.2;
+  --dot: #5b3fe8;
+  --grain-alpha: 0.07;
+  color-scheme: light;
 }
 
-/* Custom Utilities that might not be covered by standard utilities */
-@utility text-glow {
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5), 0 0 20px rgba(0, 240, 255, 0.3);
+:root[data-theme="dark"] {
+  --bg: #0a0e1b;
+  --bg-2: #232c66;
+  --surface: #141a2f;
+  --surface-2: #1c2340;
+  --ink: #edf0ff;
+  --muted: #9aa2c8;
+  --line: #2a3256;
+  --violet: #8f7cff;
+  --violet-ink: #0a0e1b;
+  --volt: #d6f23a;
+  --graphite: #0c0e17;
+  --screen: #4a32d6;
+  --shadow-rgb: 0 0 0;
+  --field-a: #7a3420; /* ember */
+  --field-b: #5a2160; /* plum */
+  --field-c: #0d6461; /* deep lagoon */
+  --field-d: #26337a; /* indigo */
+  --field-alpha: 0.75;
+  --contour: #a9b4ff;
+  --contour-alpha: 0.13;
+  --dot: #d6f23a;
+  --grain-alpha: 0.09;
+  color-scheme: dark;
 }
 
-@utility glass-card {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-violet: var(--violet);
+  --color-violet-ink: var(--violet-ink);
+  --color-volt: var(--volt);
+  --color-graphite: var(--graphite);
+  --color-screen: var(--screen);
+  /* legacy aliases */
+  --color-primary: var(--violet);
+  --color-secondary: var(--violet);
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card-background: var(--surface);
+  --color-border: var(--line);
+  --font-display: var(--font-bricolage);
+  --font-pixel: var(--font-vt323);
 }
 
-
-/* Global Styles */
-:root {
-  /* These are already mapped to theme colors above, but defining for raw usage if needed */
-  --background: #000212;
-  --foreground: #e0e6ed;
+/* ---------- Base ---------- */
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  color: var(--color-foreground);
-  background: var(--color-background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--font-bricolage), system-ui, sans-serif;
   overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
+/* ---------- Backdrop (see components/Backdrop.tsx) ---------- */
+.backdrop-field {
+  position: absolute;
+  border-radius: 50%;
+  opacity: var(--field-alpha);
+  will-change: transform;
+  animation: field-drift 60s ease-in-out infinite alternate;
+  transition: opacity 0.4s ease;
+}
+/* High loss, top-left */
+.backdrop-field--a {
+  width: 75vmax; height: 60vmax; left: -22vmax; top: -24vmax;
+  background: radial-gradient(closest-side, var(--field-a), transparent);
+  --dx: 6vmax; --dy: 4vmax;
+}
+/* Rose ridge, bottom-left */
+.backdrop-field--b {
+  width: 60vmax; height: 55vmax; left: -10vmax; bottom: -30vmax;
+  background: radial-gradient(closest-side, var(--field-b), transparent);
+  --dx: 8vmax; --dy: -5vmax;
+  animation-duration: 74s; animation-delay: -20s;
+}
+/* The minimum, right of centre */
+.backdrop-field--c {
+  width: 58vmax; height: 50vmax; right: -14vmax; top: 8vh;
+  background: radial-gradient(closest-side, var(--field-c), transparent);
+  --dx: -5vmax; --dy: 6vmax;
+  animation-duration: 66s; animation-delay: -35s;
+}
+.backdrop-field--d {
+  width: 50vmax; height: 40vmax; right: 10vmax; top: -22vmax;
+  background: radial-gradient(closest-side, var(--field-d), transparent);
+  --dx: -7vmax; --dy: 3vmax;
+  animation-duration: 82s; animation-delay: -50s;
+}
+@keyframes field-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(var(--dx), var(--dy), 0) scale(1.08); }
 }
 
-::-webkit-scrollbar-track {
-  background: var(--color-background);
+.backdrop-lines { opacity: var(--contour-alpha); }
+.backdrop-contours {
+  transform-origin: 67% 47%;
+  animation: contour-breathe 48s ease-in-out infinite alternate;
+  mask-image: radial-gradient(ellipse 85% 85% at 60% 45%, black 35%, transparent 85%);
+}
+@keyframes contour-breathe {
+  from { transform: rotate(-1.5deg) scale(1); }
+  to { transform: rotate(1.5deg) scale(1.04); }
 }
 
-::-webkit-scrollbar-thumb {
-  background: #333;
-  border-radius: 4px;
+.backdrop-dot {
+  fill: var(--dot);
+  opacity: 0;
+  offset-rotate: 0deg;
+  animation-name: descend;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  animation-iteration-count: infinite;
+}
+@keyframes descend {
+  0% { offset-distance: 0%; opacity: 0; }
+  12% { opacity: 0.7; }
+  85% { opacity: 0.7; }
+  100% { offset-distance: 100%; opacity: 0; }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary);
+.backdrop-grain {
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain-alpha);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Retro Glitch Effect */
-@keyframes glitch {
-  0% { transform: translate(0) }
-  20% { transform: translate(-2px, 2px) }
-  40% { transform: translate(-2px, -2px) }
-  60% { transform: translate(2px, 2px) }
-  80% { transform: translate(2px, -2px) }
-  100% { transform: translate(0) }
+@media (prefers-reduced-motion: reduce) {
+  .backdrop-field, .backdrop-contours { animation: none; }
+  .backdrop-dot { display: none; }
 }
 
-@utility animate-glitch {
-  animation: glitch 1s linear infinite;
+::selection {
+  background: var(--volt);
+  color: #1b1442;
 }
 
-/* Retro Terminal Cursor */
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--violet); }
+
+/* ---------- Clay surfaces ---------- */
+@utility clay {
+  background: var(--surface);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.5),
+    inset 0 -6px 0 rgb(var(--shadow-rgb) / 0.08),
+    0 24px 48px -24px rgb(var(--shadow-rgb) / 0.45);
+}
+
+@utility press {
+  box-shadow: 0 6px 0 rgb(var(--shadow-rgb) / 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  &:hover { transform: translateY(-2px); box-shadow: 0 8px 0 rgb(var(--shadow-rgb) / 0.35); }
+  &:active { transform: translateY(5px); box-shadow: 0 1px 0 rgb(var(--shadow-rgb) / 0.35); }
+}
+
+/* ---------- Motion ---------- */
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 4deg)); }
+}
+@utility animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@utility animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
 }
-
 @utility animate-cursor {
   animation: blink 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

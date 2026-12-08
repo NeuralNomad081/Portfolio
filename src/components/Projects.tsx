@@ -1,86 +1,80 @@
 "use client";
-import { motion } from "framer-motion";
-import { Github, ExternalLink } from "lucide-react";
+import { useRef } from "react";
+import { Github } from "lucide-react";
+import { projects } from "@/lib/data";
 
-const projects = [
-    {
-        title: "Recipe Generator",
-        tech: ["React", "Vite", "Flask", "GROQ", "Docker"],
-        description: "Deployed Flask/GROQ backend on Railway. Achieved 200ms API response time. Reduced deployment errors by 98% via Docker CI/CD.",
-        github: "https://github.com/NeuralNomad081/recipe"
-    },
-    {
-        title: "Dialogue Generator",
-        tech: ["GPT-2", "FastAPI", "Python", "Full-Stack"],
-        description: "Fine-tuned GPT-2 model (124M params) on custom dialogue dataset. Multi-module project with FastAPI backend and real-time inference.",
-        github: "https://github.com/NeuralNomad081/HorizonDawn-Dialogue-Generator"
-    },
-    {
-        title: "Credit Card Fraud Detection",
-        tech: ["ML Pipeline", "SMOTE", "Python"],
-        description: "Developed fraud detection pipeline using SMOTE to boost recall by 15%. Evaluated on 284k transactions with AUC-ROC > 0.95.",
-        github: "https://github.com/NeuralNomad081"
-    }
-];
+
+function TiltCard({ children }: { children: React.ReactNode }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const onMove = (e: React.PointerEvent) => {
+        const el = ref.current;
+        if (!el || e.pointerType !== "mouse") return;
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) translateY(-4px)`;
+    };
+    const reset = () => {
+        if (ref.current) ref.current.style.transform = "";
+    };
+    return (
+        <div style={{ perspective: "900px" }} className="h-full">
+            <div
+                ref={ref}
+                onPointerMove={onMove}
+                onPointerLeave={reset}
+                className="clay h-full transition-transform duration-200 ease-out will-change-transform"
+            >
+                {children}
+            </div>
+        </div>
+    );
+}
 
 export default function Projects() {
     return (
-        <section className="py-20 px-4 md:px-10 max-w-7xl mx-auto">
-            <motion.h2
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                className="text-5xl md:text-6xl font-bold mb-12 text-center text-glow text-primary animate-glitch font-[family-name:var(--font-vt323)] tracking-wider"
-            >
-                Projects
-            </motion.h2>
+        <section id="projects" className="scroll-mt-24 px-5 py-28 md:px-10">
+            <div className="mx-auto max-w-6xl">
+                <h2 className="font-display text-5xl md:text-6xl font-extrabold tracking-[-0.04em] text-ink">
+                    Things I&apos;ve built
+                </h2>
+                <p className="mt-4 max-w-[46ch] text-lg text-muted">Agents, RAG and ML pipelines I built end to end.</p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {projects.map((project, index) => (
-                    <motion.div
-                        key={index}
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: index * 0.1 }}
-                        className="glass-card rounded-xl overflow-hidden hover:border-primary/50 transition-all duration-300 group flex flex-col"
-                    >
-                        {/* Project Image/Meme */}
-                        {/* @ts-ignore */}
-                        {project.image && (
-                            <div className="w-full h-48 overflow-hidden border-b border-gray-700 relative bg-black/50">
-                                <div className="absolute inset-0 bg-primary/20 mix-blend-overlay z-10 hover:bg-transparent transition-all duration-300" />
-                                <img
-                                    // @ts-ignore
-                                    src={project.image}
-                                    alt={project.title}
-                                    className="w-full h-full object-contain opacity-90 group-hover:opacity-100 transition-opacity duration-300"
-                                />
-                            </div>
-                        )}
-
-                        <div className="p-6 h-full flex flex-col">
-                            <div className="flex justify-between items-start mb-4">
-                                <h3 className="text-xl font-bold text-white group-hover:text-primary transition-colors">{project.title}</h3>
-                                <div className="flex gap-2">
-                                    {project.github && (
-                                        <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors">
-                                            <Github size={20} />
-                                        </a>
-                                    )}
+                <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-2">
+                    {projects.map((p) => (
+                        <TiltCard key={p.title}>
+                            <article className="flex h-full flex-col p-7">
+                                <div className="mb-6 flex items-start justify-between gap-4">
+                                    <div className="rounded-2xl bg-graphite px-4 py-3">
+                                        <p className="font-pixel text-4xl leading-none text-volt">{p.stat}</p>
+                                        <p className="mt-1 font-pixel text-lg leading-none text-white/60">{p.statLabel}</p>
+                                    </div>
+                                    <a
+                                        href={p.github}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={`${p.title} on GitHub`}
+                                        className="grid h-11 w-11 place-items-center rounded-full bg-surface-2 text-ink hover:bg-violet hover:text-violet-ink transition-colors"
+                                    >
+                                        <Github size={20} />
+                                    </a>
                                 </div>
-                            </div>
-
-                            <p className="text-gray-300 mb-6 flex-grow">{project.description}</p>
-
-                            <div className="flex flex-wrap gap-2 mt-auto">
-                                {project.tech.map((tech) => (
-                                    <span key={tech} className="text-sm px-2 py-1 rounded-full bg-[rgba(0,240,255,0.1)] text-primary border border-[rgba(0,240,255,0.2)] font-[family-name:var(--font-vt323)] tracking-wide">
-                                        {tech}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                    </motion.div>
-                ))}
+                                <h3 className="text-2xl font-bold tracking-tight text-ink">{p.title}</h3>
+                                <p className="mt-3 flex-grow text-muted">{p.description}</p>
+                                <ul className="mt-6 flex flex-wrap gap-2">
+                                    {p.tech.map((t) => (
+                                        <li
+                                            key={t}
+                                            className="rounded-lg bg-surface-2 px-2.5 py-1 text-sm font-medium text-ink/80 border border-line"
+                                        >
+                                            {t}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </article>
+                        </TiltCard>
+                    ))}
+                </div>
             </div>
         </section>
     );

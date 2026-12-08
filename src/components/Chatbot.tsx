@@ -30,7 +30,7 @@ const Typewriter = ({ content }: { content: string }) => {
         <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
-                a: ({ node, ...props }) => <a {...props} className="text-primary hover:underline" target="_blank" rel="noopener noreferrer" />,
+                a: ({ node, ...props }) => <a {...props} className="text-violet underline" target="_blank" rel="noopener noreferrer" />,
                 ul: ({ node, ...props }) => <ul {...props} className="list-disc list-outside ml-4 mt-1 space-y-1" />,
                 li: ({ node, ...props }) => <li {...props} className="mb-1" />,
                 p: ({ node, ...props }) => <p {...props} className="mb-2 last:mb-0" />
@@ -63,6 +63,8 @@ export default function Chatbot() {
         if (!input.trim() || isLoading) return;
 
         const userMessage = input.trim();
+        // Prior turns (minus the canned greeting) so follow-up questions have context.
+        const history = messages.slice(1);
         setInput("");
         setMessages((prev) => [...prev, { role: "user", content: userMessage }]);
         setIsLoading(true);
@@ -73,7 +75,7 @@ export default function Chatbot() {
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ message: userMessage }),
+                body: JSON.stringify({ message: userMessage, history }),
             });
 
             const data = await response.json();
@@ -84,10 +86,12 @@ export default function Chatbot() {
                     { role: "assistant", content: data.response },
                 ]);
             } else {
-                setMessages((prev) => [
-                    ...prev,
-                    { role: "assistant", content: "Sorry, something went wrong. Please try again." },
-                ]);
+                // 429s carry a friendly, specific message from the server.
+                const content =
+                    response.status === 429 && typeof data.error === "string"
+                        ? data.error
+                        : "Sorry, something went wrong. Please try again.";
+                setMessages((prev) => [...prev, { role: "assistant", content }]);
             }
         } catch (error) {
             console.error("Chat error:", error);
@@ -111,7 +115,7 @@ export default function Chatbot() {
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
                         onClick={() => setIsOpen(true)}
-                        className="fixed bottom-6 right-6 p-4 bg-primary text-white rounded-full shadow-lg z-50 hover:shadow-xl transition-shadow"
+                        className="press fixed bottom-6 right-6 z-50 grid h-14 w-14 place-items-center rounded-2xl bg-graphite text-volt"
                         aria-label="Open Chat"
                     >
                         <MessageCircle size={28} />
@@ -125,22 +129,22 @@ export default function Chatbot() {
                         initial={{ opacity: 0, y: 50, scale: 0.9 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 50, scale: 0.9 }}
-                        className="fixed bottom-6 right-6 w-80 md:w-96 h-[500px] bg-[var(--color-card-background)] backdrop-blur-md border border-[var(--color-border)] rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden font-[family-name:var(--font-vt323)]"
+                        className="fixed bottom-6 right-6 w-[calc(100vw-3rem)] max-w-96 h-[min(520px,75svh)] bg-surface border border-line rounded-3xl shadow-[0_30px_60px_-20px_rgb(var(--shadow-rgb)/0.55)] z-50 flex flex-col overflow-hidden"
                     >
                         {/* Header */}
-                        <div className="p-4 bg-primary/10 border-b border-[var(--color-border)] flex justify-between items-center">
+                        <div className="p-4 bg-graphite flex justify-between items-center">
                             <div className="flex items-center gap-2">
-                                <div className="p-2 bg-primary/20 rounded-full">
-                                    <Bot size={20} className="text-primary" />
+                                <div className="p-2 bg-volt rounded-xl">
+                                    <Bot size={20} className="text-[#1b1442]" />
                                 </div>
                                 <div>
-                                    <h3 className="font-semibold text-white text-xl animate-glitch">Shashwat's AI Twin</h3>
-                                    <p className="text-sm text-gray-400">Ask me anything! 🚀</p>
+                                    <h3 className="font-semibold text-white text-lg">Shashwat’s AI Twin</h3>
+                                    <p className="text-sm text-white/60">Ask about my work and experience</p>
                                 </div>
                             </div>
                             <button
                                 onClick={() => setIsOpen(false)}
-                                className="p-1 hover:bg-white/10 rounded-full transition-colors text-gray-400 hover:text-white"
+                                className="p-1 hover:bg-white/10 rounded-full transition-colors text-white/60 hover:text-white"
                                 aria-label="Close Chat"
                             >
                                 <X size={20} />
@@ -156,18 +160,18 @@ export default function Chatbot() {
                                 >
                                     <div
                                         className={`max-w-[80%] p-3 rounded-2xl text-sm ${msg.role === "user"
-                                            ? "bg-primary text-white rounded-br-none"
-                                            : "bg-white/10 text-gray-200 rounded-bl-none"
+                                            ? "bg-violet text-violet-ink rounded-br-md"
+                                            : "bg-surface-2 text-ink rounded-bl-md"
                                             }`}
                                     >
-                                        <div className="prose prose-sm prose-invert max-w-none break-words leading-relaxed font-[family-name:var(--font-vt323)] text-lg tracking-wide">
+                                        <div className="max-w-none break-words leading-relaxed text-[15px]">
                                             {msg.role === "assistant" && index === messages.length - 1 && isLoading === false ? (
                                                 <Typewriter content={msg.content} />
                                             ) : (
                                                 <ReactMarkdown
                                                     remarkPlugins={[remarkGfm]}
                                                     components={{
-                                                        a: ({ node, ...props }) => <a {...props} className="text-primary hover:underline" target="_blank" rel="noopener noreferrer" />,
+                                                        a: ({ node, ...props }) => <a {...props} className="text-violet underline" target="_blank" rel="noopener noreferrer" />,
                                                         ul: ({ node, ...props }) => <ul {...props} className="list-disc list-outside ml-4 mt-1 space-y-1" />,
                                                         li: ({ node, ...props }) => <li {...props} className="mb-1" />,
                                                         p: ({ node, ...props }) => <p {...props} className="mb-2 last:mb-0" />
@@ -182,8 +186,8 @@ export default function Chatbot() {
                             ))}
                             {isLoading && (
                                 <div className="flex justify-start">
-                                    <div className="bg-white/10 p-3 rounded-2xl rounded-bl-none">
-                                        <Loader2 size={16} className="animate-spin text-gray-400" />
+                                    <div className="bg-surface-2 p-3 rounded-2xl rounded-bl-md">
+                                        <Loader2 size={16} className="animate-spin text-muted" />
                                     </div>
                                 </div>
                             )}
@@ -191,19 +195,19 @@ export default function Chatbot() {
                         </div>
 
                         {/* Input */}
-                        <form onSubmit={handleSubmit} className="p-4 border-t border-[var(--color-border)] bg-[var(--color-card-background)]">
+                        <form onSubmit={handleSubmit} className="p-3 border-t border-line bg-surface">
                             <div className="flex gap-2">
                                 <input
                                     type="text"
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
                                     placeholder="Ask about my experience..."
-                                    className="flex-1 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary/50 placeholder:text-gray-500"
+                                    className="flex-1 bg-surface-2 border border-line rounded-full px-4 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet/50 placeholder:text-muted"
                                 />
                                 <button
                                     type="submit"
                                     disabled={!input.trim() || isLoading}
-                                    className="p-2 bg-primary text-white rounded-full hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                    className="p-2 bg-violet text-violet-ink rounded-full hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                     aria-label="Send message"
                                 >
                                     <Send size={18} />

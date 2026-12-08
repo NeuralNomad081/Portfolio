@@ -1,0 +1,1 @@
+This is my personal portfolio, I use this to approch companies and other interested clients. I am planning to keep this updated regularly now. This has a chat ai feature as well which does not work as of now due to an outdated api key and unpaid api bills. I need to take this to a production level app
