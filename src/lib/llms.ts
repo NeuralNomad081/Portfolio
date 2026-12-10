@@ -81,7 +81,7 @@ export function llmsFullTxt() {
         ``,
         ...projects.flatMap((p) => [
             `### ${p.title}`,
-            `${p.stat} ${p.statLabel} · ${p.tech.join(", ")} · ${p.github}`,
+            `${p.stat} ${p.statLabel} · ${p.tech.join(", ")} · ${p.github}${p.live ? ` · Live: ${p.live}` : ""}`,
             ``,
             p.description,
             ``,

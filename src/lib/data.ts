@@ -72,6 +72,16 @@ export const experiences: Experience[] = [
 
 export const projects = [
     {
+        title: "Food Logger",
+        tech: ["Groq vision", "Supabase", "Vercel Functions", "PWA", "JavaScript"],
+        stat: "1 snap",
+        statLabel: "to calories & macros",
+        description:
+            "A mobile-first, installable PWA: photograph a meal, tag it, and a vision model estimates calories and macros. Supabase handles Postgres, storage and magic-link auth with per-user RLS; a Vercel serverless function runs the AI analysis.",
+        github: "https://github.com/NeuralNomad081/Food-Logger",
+        live: "https://food.shashwatai.me",
+    },
+    {
         title: "Voice AI Receptionist",
         tech: ["LangGraph", "Gemini", "FastAPI", "pgvector", "Next.js"],
         stat: "<3s",

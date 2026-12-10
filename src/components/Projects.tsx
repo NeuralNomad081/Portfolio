@@ -1,6 +1,6 @@
 "use client";
 import { useRef } from "react";
-import { Github } from "lucide-react";
+import { ArrowUpRight, Github } from "lucide-react";
 import { projects } from "@/lib/data";
 
 
@@ -49,6 +49,19 @@ export default function Projects() {
                                         <p className="font-pixel text-4xl leading-none text-volt">{p.stat}</p>
                                         <p className="mt-1 font-pixel text-lg leading-none text-white/60">{p.statLabel}</p>
                                     </div>
+                                    <div className="flex gap-2">
+                                    {p.live && (
+                                        <a
+                                            href={p.live}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={`${p.title} live site`}
+                                            title="Live site"
+                                            className="grid h-11 w-11 place-items-center rounded-full bg-surface-2 text-ink hover:bg-violet hover:text-violet-ink transition-colors"
+                                        >
+                                            <ArrowUpRight size={20} />
+                                        </a>
+                                    )}
                                     <a
                                         href={p.github}
                                         target="_blank"
@@ -58,6 +71,7 @@ export default function Projects() {
                                     >
                                         <Github size={20} />
                                     </a>
+                                    </div>
                                 </div>
                                 <h3 className="text-2xl font-bold tracking-tight text-ink">{p.title}</h3>
                                 <p className="mt-3 flex-grow text-muted">{p.description}</p>

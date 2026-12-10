@@ -196,6 +196,7 @@ export function siteGraph() {
                     name: p.title,
                     description: p.description,
                     codeRepository: p.github,
+                    ...(p.live ? { url: p.live } : {}),
                     keywords: p.tech.join(", "),
                     author: { "@id": PERSON_ID },
                 })),
