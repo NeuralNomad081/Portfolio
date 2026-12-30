@@ -69,7 +69,7 @@ const FAQS: Faq[] = [
             [
                 'A few things I’ve built 🛠️',
                 '',
-                ...projects.map((p) => `- **[${p.title}](${p.github})**: ${p.stat} ${p.statLabel}. ${p.tech.join(', ')}${p.live ? ` · [live](${p.live})` : ''}`),
+                ...projects.map((p) => `- **[${p.title}](${p.github ?? p.live})**: ${p.stat} ${p.statLabel}. ${p.tech.join(', ')}${p.live ? ` · [live](${p.live})` : ''}`),
             ].join('\n'),
     },
     {

@@ -70,7 +70,33 @@ export const experiences: Experience[] = [
     },
 ];
 
-export const projects = [
+export type Project = {
+    title: string;
+    /** Short label for finished products, shown above the title. */
+    kind?: string;
+    tech: string[];
+    stat: string;
+    statLabel: string;
+    description: string;
+    /** Left out when the source is private. */
+    github?: string;
+    live?: string;
+    /** Slug of the blog post about the project. */
+    post?: string;
+};
+
+export const projects: Project[] = [
+    {
+        title: "Wayfare",
+        kind: "SaaS app for trip planning",
+        tech: ["Next.js", "Gemini", "AI SDK", "Neon Postgres", "Razorpay", "PWA"],
+        stat: "1 app",
+        statLabel: "to plan & split trips",
+        description:
+            "A trip planning SaaS for solo travellers and groups. It suggests stays, sights and food that fit your dates, budget and interests, turns the places you save into a day-by-day plan, and splits shared expenses in any currency. Planning and splitting are free; AI suggestions run on credits.",
+        live: "https://trip.shashwatai.me",
+        post: "wayfare-ai-trip-planner",
+    },
     {
         title: "Food Logger",
         tech: ["Groq vision", "Supabase", "Vercel Functions", "PWA", "JavaScript"],
