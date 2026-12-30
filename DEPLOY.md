@@ -8,51 +8,7 @@ This project is configured for **Dynamic Deployment** (Vercel recommended) to su
 
 ---
 
-## 🚀 Option 1: GitHub Pages (Recommended)
-
-Since we have already set up the workflow file (`.github/workflows/deploy.yml`), deployment is 90% automated.
-
-### 1. Push Code to GitHub
-Ensure your code is pushed to your GitHub repository (main branch).
-```bash
-git add .
-git commit -m "Ready for deployment"
-git push origin main
-```
-
-### 2. Configure Repository Settings
-1.  Go to your GitHub Repository page.
-2.  Click on **Settings** in the top navigation bar.
-3.  On the left sidebar, click on **Pages**.
-4.  Under **"Build and deployment"**, find the **Source** dropdown.
-5.  Change it from **"Deploy from a branch"** to **"GitHub Actions"**.
-
-### 3. Check Deployment
-1.  Click on the **Actions** tab in your repository.
-2.  You should see a workflow named "Deploy to GitHub Pages" running.
-3.  Once green (success), click on the workflow run.
-4.  Under the "deploy" job, you will see the link to your live site!
-
-### ⚠️ IMPORTANT: Subdirectory Issue
-If your repository name is **NOT** `username.github.io` (e.g., if it is `my-portfolio`), your site will be hosted at `username.github.io/my-portfolio`.
-
-**You MUST update `next.config.ts`:**
-1.  Open `web/next.config.ts`.
-2.  Uncomment the `basePath` line.
-3.  Replace `/repo-name` with your actual repository name (e.g., `/my-portfolio`).
-
-```typescript
-const nextConfig: NextConfig = {
-  output: "export",
-  images: { unoptimized: true },
-  basePath: "/my-portfolio", // <--- Add this if repo is not username.github.io
-};
-```
-4.  Push the changes.
-
----
-
-## ⚡ Option 2: Vercel (Easiest)
+## Deploy to Vercel
 
 Vercel is the creator of Next.js and offers zero-configuration deployment.
 
