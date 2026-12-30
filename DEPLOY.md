@@ -1,10 +1,9 @@
 # Deployment Guide
 
-This project is configured for **Dynamic Deployment** (Vercel recommended) to support the Chatbot feature.
+This project needs a host that can run server code, such as Vercel. The chatbot, contact form and visitor stats all use API routes.
 
 > [!WARNING]
-> The **Chatbot** feature requires server-side API routes. It will **NOT** work if deployed to GitHub Pages (Static Export).
-> If you must use GitHub Pages, you will need to disable the Chatbot or use an external backend.
+> Do not set `output: "export"` in `next.config.ts`, and do not deploy to a static host such as GitHub Pages. The API routes, redirects and headers will not work there.
 
 ---
 
@@ -16,7 +15,8 @@ Vercel is the creator of Next.js and offers zero-configuration deployment.
 2.  Click **"Add New..."** -> **"Project"**.
 3.  Import your GitHub repository.
 4.  **Framework Preset**: It should auto-detect "Next.js".
-5.  **Root Directory**: **IMPORTANT!** Click "Edit" and select the `web` folder (since your app is inside the `web` subdirectory).
-6.  Click **Deploy**.
+5.  **Root Directory**: Leave it as it is. The app is at the top of the repository.
+6.  **Environment Variables**: Add the keys listed in [`.env.example`](.env.example). Its comments say what each one is for and which are optional.
+7.  Click **Deploy**.
 
-*Note: Vercel handles the build process automatically. You don't need to change `next.config.ts` for Vercel, but keeping `output: 'export'` works fine too.*
+Vercel then deploys every push to `main`, and builds a preview for each pull request.
