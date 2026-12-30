@@ -80,8 +80,16 @@ export function llmsFullTxt() {
         `## Projects`,
         ``,
         ...projects.flatMap((p) => [
-            `### ${p.title}`,
-            `${p.stat} ${p.statLabel} · ${p.tech.join(", ")} · ${p.github}${p.live ? ` · Live: ${p.live}` : ""}`,
+            `### ${p.title}${p.kind ? ` (${p.kind})` : ""}`,
+            [
+                `${p.stat} ${p.statLabel}`,
+                p.tech.join(", "),
+                p.github,
+                p.live && `Live: ${p.live}`,
+                p.post && `Write-up: ${absoluteUrl(`/blog/${p.post}`)}`,
+            ]
+                .filter(Boolean)
+                .join(" · "),
             ``,
             p.description,
             ``,

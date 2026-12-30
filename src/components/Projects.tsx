@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import Link from "next/link";
 import { ArrowUpRight, Github } from "lucide-react";
 import { projects } from "@/lib/data";
 
@@ -62,19 +63,30 @@ export default function Projects() {
                                             <ArrowUpRight size={20} />
                                         </a>
                                     )}
-                                    <a
-                                        href={p.github}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label={`${p.title} on GitHub`}
-                                        className="grid h-11 w-11 place-items-center rounded-full bg-surface-2 text-ink hover:bg-violet hover:text-violet-ink transition-colors"
-                                    >
-                                        <Github size={20} />
-                                    </a>
+                                    {p.github && (
+                                        <a
+                                            href={p.github}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={`${p.title} on GitHub`}
+                                            className="grid h-11 w-11 place-items-center rounded-full bg-surface-2 text-ink hover:bg-violet hover:text-violet-ink transition-colors"
+                                        >
+                                            <Github size={20} />
+                                        </a>
+                                    )}
                                     </div>
                                 </div>
+                                {p.kind && <p className="mb-2 font-pixel text-xl leading-none text-violet">{p.kind}</p>}
                                 <h3 className="text-2xl font-bold tracking-tight text-ink">{p.title}</h3>
                                 <p className="mt-3 flex-grow text-muted">{p.description}</p>
+                                {p.post && (
+                                    <Link
+                                        href={`/blog/${p.post}`}
+                                        className="mt-4 self-start font-medium text-violet underline-offset-4 hover:underline"
+                                    >
+                                        How I built {p.title}
+                                    </Link>
+                                )}
                                 <ul className="mt-6 flex flex-wrap gap-2">
                                     {p.tech.map((t) => (
                                         <li

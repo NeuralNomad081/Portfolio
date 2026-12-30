@@ -75,7 +75,7 @@ export const services = [
         name: "LLM integration and cost control",
         summary:
             "Adding LLM features to an existing product safely: streaming APIs, rate limits, spend caps, prompt design and model selection that keep the bill predictable.",
-        related: ["llm-cost-guardrails"],
+        related: ["llm-cost-guardrails", "wayfare-ai-trip-planner"],
     },
     {
         id: "ml-backends",
@@ -192,10 +192,12 @@ export function siteGraph() {
                 isPartOf: { "@id": WEBSITE_ID },
                 mainEntity: { "@id": PERSON_ID },
                 hasPart: projects.map((p) => ({
-                    "@type": "SoftwareSourceCode",
+                    // Without public source there is no code to describe, only the app itself.
+                    ...(p.github
+                        ? { "@type": "SoftwareSourceCode", codeRepository: p.github }
+                        : { "@type": "WebApplication", operatingSystem: "Any" }),
                     name: p.title,
                     description: p.description,
-                    codeRepository: p.github,
                     ...(p.live ? { url: p.live } : {}),
                     keywords: p.tech.join(", "),
                     author: { "@id": PERSON_ID },
